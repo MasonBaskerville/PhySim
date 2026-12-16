@@ -5,14 +5,42 @@ particle_x=300
 particle_y=200
 particle_radius=8
 particle_colour="#00A8FF"
+vx=3
+vy=3
+frames=120
+fps=30
+
+render_animation(){
+    if [[ $# -lt 2 ]]; then
+        echo "usage: render_animation WIDTH HEIGHT"
+        return 2
+    fi
+    local width=$1 height=$2
+    local x=$particle_x
+    local y=$particle_y
+    local xs="" ys=""
+
+    for (( f=0; f<frames; f++ )); DOCTYPE
+        xs+="$x;"
+        ys+="$y;"
+        (( x += vx ))
+        (( y += vy ))
+    done
+    xs=${xs%;}
+    ys=${ys%;}
+
+    local duration="$(( frames / fps ))s"
+}
 
 boundary_val(){
-    if [[ $# -lt 2 ]]; then
-        echo "usage: boundary_val PARTICLE_X PARTICLE_Y" >&2
-        return 1
+    if [[ $# -lt 5 ]]; then
+        echo "usage: boundary_val WIDTH HEIGHT PARTICLE_X PARTICLE_Y RADIUS" >&2
+        return 2
     fi
-    local particle_x=$1 particle_y=$2
-    if (( particle_x >= 592 || particle_x <= 8 || particle_y >= 392 || particle_y <= 8 )); then
+    local width=$1 height=$2 particle_x=$3 particle_y=$4 radius=$5
+    local max_x=$(( width - radius ))
+    local max_y=$(( height - radius )) 
+    if (( particle_x >= max_x || particle_x <= radius || particle_y >= max_y || particle_y <= radius )); then
         echo "bounce happens here"
         return 0
     else
@@ -22,10 +50,11 @@ boundary_val(){
     fi
 }
 
+
 render_frame(){
     if [[ $# -lt 4 ]]; then
         echo "usage: render_frame WIDTH HEIGHT PARTICLE_X PARTICLE_Y" >&2
-        return 1
+        return 2
     fi
     local width=$1 height=$2 particle_x=$3 particle_y=$4
 cat > "$output" << EOF
@@ -55,6 +84,6 @@ EOF
     echo "physim renderer generated: $output"
 }
 
-render_frame 600 400 150 300
-boundary_val
+render_frame 600 400 150 300   
+boundary_val 600 400 150 300 8
 xdg-open "$output"
