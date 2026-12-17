@@ -12,24 +12,57 @@ fps=30
 
 render_animation(){
     if [[ $# -lt 2 ]]; then
-        echo "usage: render_animation WIDTH HEIGHT"
+        echo "usage: render_animation WIDTH HEIGHT" >&2
         return 2
     fi
-    local width=$1 height=$2
+
+    local width=$1
+    local height=$2
     local x=$particle_x
     local y=$particle_y
-    local xs="" ys=""
+    local xs=""
+    local ys=""
+    local max_x=$((width - particle_radius))
+    local max_y=$((height - particle_radius))
 
-    for (( f=0; f<frames; f++ )); DOCTYPE
+    for (( f=0; f<frames; f++ )); do
         xs+="$x;"
         ys+="$y;"
         (( x += vx ))
         (( y += vy ))
+
+        if boundary_val "$width" "$height" "$x" "$y" "$particle_radius"; then
+            if (( x >= max_x )); then
+                x=$max_x
+                if (( vx > 0 )); then
+                    vx=$((-vx))
+                fi
+            elif (( x <= particle_radius )); then
+                x=$particle_radius
+                if (( vx < 0 )); then
+                    vx=$((-vx))
+                fi
+            fi
+
+            if (( y >= max_y )); then
+                y=$max_y
+                if (( vy > 0 )); then
+                    vy=$((-vy))
+                fi
+            elif (( y <= particle_radius )); then
+                y=$particle_radius
+                if (( vy < 0 )); then
+                    vy=$((-vy))
+                fi
+            fi
+        fi
     done
+
     xs=${xs%;}
     ys=${ys%;}
 
-    local duration="$(( frames / fps ))s"
+    printf '%s\n' "$xs"
+    printf '%s\n' "$ys"
 }
 
 boundary_val(){
@@ -41,10 +74,10 @@ boundary_val(){
     local max_x=$(( width - radius ))
     local max_y=$(( height - radius )) 
     if (( particle_x >= max_x || particle_x <= radius || particle_y >= max_y || particle_y <= radius )); then
-        echo "bounce happens here"
+        #echo "bounce happens here"
         return 0
     else
-        echo "no bounce happens here"
+        #echo "no bounce happens here"
         return 1
         
     fi
@@ -52,11 +85,15 @@ boundary_val(){
 
 
 render_frame(){
-    if [[ $# -lt 4 ]]; then
-        echo "usage: render_frame WIDTH HEIGHT PARTICLE_X PARTICLE_Y" >&2
+    if [[ $# -lt 5 ]]; then
+        echo "usage: render_frame WIDTH HEIGHT XS YS DURATION" >&2
         return 2
     fi
-    local width=$1 height=$2 particle_x=$3 particle_y=$4
+    local width=$1 height=$2 xs=$3 ys=$4 duration=$5
+    animation_data=$(render_animation)
+    #mapfile -t coordinates < <(render_animation)
+    #xs=${coordinates[0]}
+    #ys=${coordinates[1]}
 cat > "$output" << EOF
 <!DOCTYPE html>
 <html lang="en">
@@ -76,7 +113,10 @@ cat > "$output" << EOF
         <rect width="$width" height="$height" fill="#101820" />
         <rect x="1" y="1" width="$((width - 2))" height="$((height - 2))"
             fill="none" stroke="#FFFFFF" stroke-width="2" />
-        <circle cx="$particle_x" cy="$particle_y" r="$particle_radius" fill="$particle_colour" />
+        <circle cx="$particle_x" cy="$particle_y" r="$particle_radius" fill="$particle_colour">
+        <animate attributeName="cx" values="$xs" dur="$duration" repeatCount="indefinite" calcMode="linear" />
+        <animate attributeName="cy" values="$ys" dur="$duration" repeatCount="indefinite" calcMode="linear" />
+        </circle>
     </svg>
 </body>
 </html>
@@ -84,6 +124,20 @@ EOF
     echo "physim renderer generated: $output"
 }
 
-render_frame 600 400 150 300   
-boundary_val 600 400 150 300 8
+duration_ms=$((frames * 1000 / fps))
+printf -v duration '%d.%03ds' \
+    "$((duration_ms / 1000))" \
+    "$((duration_ms % 1000))"
+
+mapfile -t animation_data < <(
+    render_animation "$width" "$height"
+)
+
+render_frame \
+    "$width" \
+    "$height" \
+    "${animation_data[0]}" \
+    "${animation_data[1]}" \
+    "$duration"
+
 xdg-open "$output"
