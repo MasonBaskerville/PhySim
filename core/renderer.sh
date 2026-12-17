@@ -9,7 +9,7 @@ particle_colour="#00A8FF"
 vx=3
 vy=3
 frames=1000
-fps=30
+fps=60
 
 render_animation(){
     if [[ $# -lt 2 ]]; then
@@ -118,6 +118,40 @@ cat > "$output" << EOF
     .options1{
         padding: 20px;
     }
+    .textstyle{
+        color:white
+    }
+    .slider-container{
+        position: relative;
+        width: 300px;
+        margin-top:35px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .slider-container label {
+        font-weight: bold;
+        color:white;
+    }
+    .slider-wrapper{
+        position: relative;
+        felx: 1;
+        color:white
+    }
+    input[type="range"]{
+        width: 100%;
+        margin: 0;
+        color:white;
+    }
+    output{
+        position: absolute;
+        top: -30px;
+        transform : translateX(-50%);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 14px;
+        pointer-events: none;
+    }
 </style>
 <body>
     <div class="grid-container">
@@ -142,7 +176,35 @@ cat > "$output" << EOF
         </div>
 
         <div class="options1">
-            <h1 style="color:white;">PhySim</h1>
+            <h1 style="color:white; font-size:50px; padding-left:100px;">PhySim</h1>
+            <div class="particles">
+                <h3 class="textstyle">particles: 1</h3>
+                <h3 class="textstyle">velocity:  $vx</h3>
+                <h3 class="textstyle">radius: $particle_radius</h3>
+                <h3 class="textstyle">simulation length: $fps s </h3>
+                <div class="slider-container">
+                    <label for="particles">Particles:</label>
+                    <div class="slider-wrapper">
+                        <input type="range" id="particles" min="0" max="100" value="50">
+                        <output id="particles-bubble">50</output>
+                    </div>
+                </div>
+                <script>
+                    const slider = document.getElementById('particles');
+                    const bubble = document.getElementById('particles-bubble');
+                    function updateBubble(){
+                        const min = slider.min ? Number(slider.min) : 0;
+                        const max = slider.max ? Number(slider.max) : 100;
+                        const val = Number(slider.value);
+                        const percent = ((val-min)*100)/(max-min);
+                        bubble.textContent = val;
+                        bubble.style.left = 'calc(\${percent}% + (\${8 - percent * 0.16}px))';
+    
+                    }
+                    slider.addEventListener('input', updateBubble);
+                    updateBubble();
+                </script>
+            </div>
         </div>
         
     </div>
