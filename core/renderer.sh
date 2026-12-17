@@ -1,6 +1,6 @@
 #!/bin/bash
-width=600
-height=400
+width=1200
+height=900
 output="physim-frame.html"
 particle_x=300
 particle_y=200
@@ -102,23 +102,50 @@ cat > "$output" << EOF
     <meta charset="UTF-8">
     <title>PhySim Renderer</title>
     <style>
-        body { margin : 0; background: #0a0f14; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        body { margin : 0; background: #0a0f14; display: flex; justify-content: flex-start; padding-left: 8px; box-sizing: border-box; align-items: center; height: 100vh; }
     </style>
 </head>
+<style>
+    .grid-container {
+        display: grid;
+        grid-template-columns: 7fr 3fr;
+        gap: 20px;
+        width: 100%;
+    }
+    .simulation{
+        padding: 20px;
+    }
+    .options1{
+        padding: 20px;
+    }
+</style>
 <body>
-    <svg xmlns="http://www.w3.org/2000/svg"
-        width="$width"
-        height="$height"
-        viewBox="0 0 $width $height">
+    <div class="grid-container">
 
-        <rect width="$width" height="$height" fill="#101820" />
-        <rect x="1" y="1" width="$((width - 2))" height="$((height - 2))"
-            fill="none" stroke="#FFFFFF" stroke-width="2" />
-        <circle cx="$particle_x" cy="$particle_y" r="$particle_radius" fill="$particle_colour">
-        <animate attributeName="cx" values="$xs" dur="$duration" repeatCount="indefinite" calcMode="linear" />
-        <animate attributeName="cy" values="$ys" dur="$duration" repeatCount="indefinite" calcMode="linear" />
-        </circle>
-    </svg>
+        <div class="simulation">
+            <svg xmlns="http://www.w3.org/2000/svg"
+
+                width="$width"
+                height="$height"
+                viewBox="0 0 $width $height">
+
+                <rect width="$width" height="$height" fill="#101820" />
+
+                <rect x="1" y="1" width="$((width - 2))" height="$((height - 2))"
+                    fill="none" stroke="#FFFFFF" stroke-width="2" />
+
+                <circle cx="$particle_x" cy="$particle_y" r="$particle_radius" fill="$particle_colour">
+                    <animate attributeName="cx" values="$xs" dur="$duration" repeatCount="indefinite" calcMode="linear" />
+                    <animate attributeName="cy" values="$ys" dur="$duration" repeatCount="indefinite" calcMode="linear" />
+                </circle>
+            </svg>
+        </div>
+
+        <div class="options1">
+            <h1 style="color:white;">PhySim</h1>
+        </div>
+        
+    </div>
 </body>
 </html>
 EOF
