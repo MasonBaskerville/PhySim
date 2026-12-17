@@ -1,5 +1,6 @@
 #!/bin/bash
-
+width=600
+height=400
 output="physim-frame.html"
 particle_x=300
 particle_y=200
@@ -7,7 +8,7 @@ particle_radius=8
 particle_colour="#00A8FF"
 vx=3
 vy=3
-frames=120
+frames=1000
 fps=30
 
 render_animation(){
@@ -90,7 +91,7 @@ render_frame(){
         return 2
     fi
     local width=$1 height=$2 xs=$3 ys=$4 duration=$5
-    animation_data=$(render_animation)
+    animation_data=$(render_animation "$width" "$height")
     #mapfile -t coordinates < <(render_animation)
     #xs=${coordinates[0]}
     #ys=${coordinates[1]}
